@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rubber Ducks!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #FFD700;
+      --yellow-dark: #F5C400;
+      --yellow-light: #FFFBE6;
+      --orange: #FF8C00;
+      --black: #111;
+      --white: #FFFDF0;
+      --border: 3px solid var(--black);
+      --shadow: 5px 5px 0 var(--black);
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--yellow-light);
+      font-family: 'Nunito', sans-serif;
+      color: var(--black);
+      overflow-x: hidden;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      background: var(--yellow);
+      border-bottom: var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: relative;
+    }
+
+    .site-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .duck-emoji { font-size: 2rem; animation: bob 2s ease-in-out infinite; display: inline-block; }
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-8px) rotate(5deg); } }
+
+    .welcome-tag {
+      font-size: 0.9rem;
+      font-weight: 900;
+      background: var(--white);
+      border: var(--border);
+      padding: 0.45rem 1rem;
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      transform: rotate(-1.5deg);
+    }
+
+    .birthday-bubble {
+      background: var(--white);
+      border: var(--border);
+      border-radius: 18px 18px 4px 18px;
+      padding: 0.8rem 1.2rem;
+      box-shadow: var(--shadow);
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      line-height: 1.3;
+      transform: rotate(2deg);
+      text-align: center;
+    }
+
+    .birthday-bubble span { color: var(--orange); font-size: 1.5rem; display: block; }
+
+    /* ─── PAGE GRID ─── */
+    .page-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      grid-template-rows: auto auto auto;
+      min-height: calc(100vh - 90px);
+    }
+
+    /* ─── HISTORY PANEL ─── */
+    .history-panel {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      background: var(--white);
+      border-right: var(--border);
+      padding: 2rem 1.5rem 3rem;
+      position: relative;
+      clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+      z-index: 2;
+    }
+
+    .history-panel h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.05rem;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+
+    .history-panel p {
+      font-size: 0.95rem;
+      line-height: 1.85;
+      font-weight: 700;
+    }
+
+    .history-panel p strong {
+      background: var(--yellow);
+      padding: 0 3px;
+      border-radius: 2px;
+    }
+
+    /* ─── DUCK IMAGE CENTER ─── */
+    .duck-image-main {
+      grid-column: 2;
+      grid-row: 1;
+      border-bottom: var(--border);
+      border-right: var(--border);
+      background: #e8f4ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      padding: 1.5rem;
+      gap: 0.8rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* water ripple bottom */
+    .duck-image-main::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 28px;
+      background: repeating-linear-gradient(90deg, #90cdf4 0px, #bee3f8 24px, #90cdf4 48px);
+      opacity: 0.7;
+      animation: ripple 2s linear infinite;
+    }
+    @keyframes ripple { 0% { background-position: 0 0; } 100% { background-position: 96px 0; } }
+
+    .duck-real-img {
+      width: 160px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--black);
+      box-shadow: var(--shadow);
+      animation: float 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    .duck-label {
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.9rem;
+      background: var(--yellow);
+      border: 2px solid var(--black);
+      padding: 0.25rem 0.9rem;
+      border-radius: 4px;
+      box-shadow: 3px 3px 0 var(--black);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── SITE NAME ─── */
+    .site-name-panel {
+      grid-column: 3;
+      grid-row: 1;
+      background: var(--yellow);
+      border-bottom: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .site-name-panel h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+      text-align: center;
+      transform: rotate(-3deg);
+      text-shadow: 4px 4px 0 var(--orange);
+    }
+
+    /* ─── BOTTOM ROW ─── */
+    .bottom-row {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: var(--border);
+      min-height: 220px;
+    }
+
+    .quick-facts-panel {
+      border-right: var(--border);
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.8rem 2rem;
+      gap: 0.8rem;
+      clip-path: polygon(0 0, 100% 6%, 92% 100%, 0 100%);
+    }
+
+    .quick-facts-panel h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      color: var(--orange);
+      margin-bottom: 0.4rem;
+    }
+
+    .quick-facts-panel ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .quick-facts-panel li {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.4;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed rgba(0,0,0,0.1);
+    }
+
+    .quick-facts-panel li strong {
+      background: var(--yellow);
+      padding: 0 3px;
+      border-radius: 2px;
+    }
+
+    .more-info {
+      background: var(--orange);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      cursor: pointer;
+      clip-path: polygon(8% 6%, 100% 0, 100% 100%, 0 100%);
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+      border: none;
+      font-family: inherit;
+    }
+    .more-info:hover { background: #e07500; }
+    .more-info::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.07) 10px, rgba(255,255,255,0.07) 20px);
+    }
+    .more-info h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.2rem;
+      color: var(--white);
+      text-shadow: 3px 3px 0 rgba(0,0,0,0.25);
+      transform: rotate(-4deg);
+      position: relative;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .more-info p { font-size: 0.85rem; color: var(--white); font-weight: 700; position: relative; margin-top: 0.6rem; }
+    .bounce-arrow { font-size: 1.8rem; animation: bounce 1s ease-in-out infinite; position: relative; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+    /* ─── LIVE TIMER ─── */
+    .timer-section {
+      grid-column: 1 / 4;
+      grid-row: 3;
+      background: var(--black);
+      color: var(--yellow);
+      padding: 1.2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .timer-label {
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.9rem;
+      color: var(--orange);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .timer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .timer-block {
+      background: var(--yellow);
+      color: var(--black);
+      border: 2px solid var(--orange);
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
+      text-align: center;
+      min-width: 80px;
+      box-shadow: 3px 3px 0 var(--orange);
+    }
+
+    .timer-num {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      line-height: 1;
+      display: block;
+    }
+
+    .timer-unit {
+      font-size: 0.6rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.7;
+    }
+
+    .timer-since {
+      font-size: 0.65rem;
+      color: rgba(255,215,0,0.5);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── TICKER ─── */
+    .fun-facts {
+      grid-column: 1 / 4;
+      grid-row: 4;
+      background: #1a1a1a;
+      color: var(--yellow);
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      overflow: hidden;
+      border-top: 2px solid var(--orange);
+    }
+    .fun-facts h4 { font-family: 'Fredoka One', cursive; font-size: 0.9rem; color: var(--orange); white-space: nowrap; flex-shrink: 0; }
+    .ticker-wrap { overflow: hidden; flex: 1; }
+    .ticker { display: flex; gap: 3rem; animation: ticker 22s linear infinite; white-space: nowrap; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .ticker span { font-size: 0.78rem; font-weight: 700; flex-shrink: 0; }
+    .ticker span::before { content: '🦆 '; }
+
+    /* ─── MODAL BASE ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--yellow-light);
+      border: 4px solid var(--black);
+      box-shadow: 10px 10px 0 var(--black);
+      border-radius: 8px;
+      max-width: 540px;
+      width: 100%;
+      padding: 2.2rem;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .modal h2 { font-family: 'Fredoka One', cursive; font-size: 1.8rem; margin-bottom: 1rem; color: var(--orange); }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      background: var(--black);
+      color: var(--yellow);
+      border: none;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: var(--orange); }
+
+    /* MORE INFO MODAL */
+    .info-section {
+      margin-bottom: 1.4rem;
+    }
+
+    .info-section h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      color: var(--black);
+      margin-bottom: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--yellow);
+      padding: 0.4rem 0.8rem;
+      border: 2px solid var(--black);
+      border-radius: 4px;
+      box-shadow: 3px 3px 0 var(--black);
+    }
+
+    .info-section ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .info-section li {
+      background: var(--white);
+      border: 2px solid var(--black);
+      padding: 0.6rem 1rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.87rem;
+      box-shadow: 3px 3px 0 var(--black);
+      line-height: 1.5;
+    }
+    .info-section li::before { content: '🦆 '; }
+
+    .roblox-banner {
+      background: #1a1a2e;
+      border: 3px solid var(--black);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .roblox-icon {
+      font-size: 2.5rem;
+      flex-shrink: 0;
+    }
+
+    .roblox-text h4 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem;
+      color: #ff4444;
+      margin-bottom: 0.3rem;
+    }
+
+    .roblox-text p {
+      font-size: 0.78rem;
+      color: #ccc;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    /* CREDITS MODAL */
+    .credits-modal .modal {
+      text-align: center;
+    }
+
+    .credit-card {
+      background: var(--yellow);
+      border: 3px solid var(--black);
+      border-radius: 8px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+
+    .credit-card .role {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      font-weight: 900;
+      margin-bottom: 0.3rem;
+    }
+
+    .credit-card .name {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .credit-card .desc {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #444;
+      line-height: 1.6;
+    }
+
+    .credit-card.alt {
+      background: var(--white);
+    }
+
+    .credits-footer {
+      font-size: 0.72rem;
+      color: #888;
+      font-weight: 700;
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    /* ─── NAV BUTTONS ─── */
+    .header-btns {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .hbtn {
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.9rem;
+      background: var(--black);
+      color: var(--yellow);
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s;
+      box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+    }
+    .hbtn:hover { background: var(--orange); }
+
+    /* ─── SQUEAK ─── */
+    .squeak-btn {
+      position: fixed;
+      bottom: 1.5rem; right: 1.5rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem;
+      background: var(--yellow);
+      border: 3px solid var(--black);
+      padding: 0.7rem 1.3rem;
+      border-radius: 40px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      z-index: 50;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .squeak-btn:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--black); }
+    .squeak-btn:hover { background: var(--orange); }
+
+    .squeak-pop {
+      position: fixed;
+      bottom: 5rem; right: 1.5rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem;
+      color: var(--orange);
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+    }
+    .squeak-pop.show { animation: squeakUp 0.9s forwards; }
+    @keyframes squeakUp { 0% { opacity:1; transform:translateY(0); } 100% { opacity:0; transform:translateY(-70px); } }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 700px) {
+      .page-grid { grid-template-columns: 1fr; }
+      .history-panel { grid-column: 1; grid-row: auto; clip-path: none; border-right: none; border-bottom: var(--border); }
+      .duck-image-main { grid-column: 1; }
+      .site-name-panel { grid-column: 1; clip-path: none; }
+      .bottom-row { grid-column: 1; grid-template-columns: 1fr; }
+      .duck-image-2 { clip-path: none; }
+      .more-info { clip-path: none; }
+      .timer-section { grid-column: 1; }
+      .fun-facts { grid-column: 1; }
+      .header-btns { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="site-title"><span class="duck-emoji">🦆</span> Rubber Ducks!</div>
+  <div class="welcome-tag">✦ Welcome to my website! ✦</div>
+  <div class="birthday-bubble">rubber ducks,<br><span>266th</span>birthday! 🎂</div>
+  <div class="header-btns">
+    <button class="hbtn" id="openMoreInfo">📖 More Info</button>
+    <button class="hbtn" id="openCredits">🌟 Credits</button>
+  </div>
+</header>
+
+<!-- PAGE GRID -->
+<div class="page-grid">
+
+  <!-- HISTORY -->
+  <div class="history-panel">
+    <h2>📜 Duck History</h2>
+    <p>
+      The rubber duck was made roughly in the
+      <strong>1800s</strong>, when rubber became
+      easy to manufacture.<br><br>
+      It became hugely popular in the
+      <strong>1970s</strong>, showing up in
+      bathtubs all over the world!<br><br>
+      Today, ducks come in every shape,
+      size, and colour imaginable. 🌈
+    </p>
+  </div>
+
+  <!-- MAIN DUCK IMAGE (real photo) -->
+  <div class="duck-image-main">
+    <img
+      class="duck-real-img"
+      id="mainDuckImg"
+      src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Gumowy_kaczuszka.jpg/480px-Gumowy_kaczuszka.jpg"
+      alt="A classic yellow rubber duck"
+    />
+    <div class="duck-label">🦆 A real rubber duck!</div>
+  </div>
+
+  <!-- SITE NAME -->
+  <div class="site-name-panel">
+    <h1>rubber<br>duck<br>website</h1>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+
+    <div class="quick-facts-panel">
+      <h3>⚡ Quick Facts</h3>
+      <ul>
+        <li>🗓️ Invented in the <strong>1800s</strong></li>
+        <li>🌊 28,000 lost at sea in <strong>1992</strong></li>
+        <li>📏 Largest ever: <strong>61 feet tall</strong></li>
+        <li>🛒 <strong>13M+</strong> sold every year</li>
+        <li>🎮 Famous in <strong>Roblox</strong> since 2009</li>
+        <li>🐥 Original colour was <strong>brown!</strong></li>
+      </ul>
+    </div>
+
+    <button class="more-info" id="moreInfoBtn">
+      <div class="bounce-arrow">↓</div>
+      <h3>more<br>info!</h3>
+      <p>click to learn more</p>
+    </button>
+
+  </div>
+
+  <!-- LIVE TIMER -->
+  <div class="timer-section">
+    <div class="timer-label">🦆 Rubber ducks have existed for approximately...</div>
+    <div class="timer-grid" id="timerGrid">
+      <div class="timer-block"><span class="timer-num" id="tYears">—</span><span class="timer-unit">Years</span></div>
+      <div class="timer-block"><span class="timer-num" id="tMonths">—</span><span class="timer-unit">Months</span></div>
+      <div class="timer-block"><span class="timer-num" id="tWeeks">—</span><span class="timer-unit">Weeks</span></div>
+      <div class="timer-block"><span class="timer-num" id="tDays">—</span><span class="timer-unit">Days</span></div>
+      <div class="timer-block"><span class="timer-num" id="tHours">—</span><span class="timer-unit">Hours</span></div>
+      <div class="timer-block"><span class="timer-num" id="tMinutes">—</span><span class="timer-unit">Minutes</span></div>
+      <div class="timer-block"><span class="timer-num" id="tSeconds">—</span><span class="timer-unit">Seconds</span></div>
+    </div>
+    <div class="timer-since">⏱ Counting from January 1st, 1800 — when rubber manufacturing made ducks possible!</div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="fun-facts">
+    <h4>🦆 FACTS:</h4>
+    <div class="ticker-wrap">
+      <div class="ticker">
+        <span>The first rubber duck patent was filed in 1928</span>
+        <span>Over 13 million rubber ducks are sold every year</span>
+        <span>Rubber Duck Races raise millions for charity worldwide</span>
+        <span>Early rubber ducks were brown, not yellow!</span>
+        <span>Sesame Street's Ernie made rubber ducks iconic</span>
+        <span>In 1992, 28,000 rubber ducks were lost at sea and mapped ocean currents</span>
+        <span>The Epic Duck invaded Roblox on April Fools 2009!</span>
+        <span>The Normal Elevator on Roblox features bonus duck floors</span>
+        <span>The first rubber duck patent was filed in 1928</span>
+        <span>Over 13 million rubber ducks are sold every year</span>
+        <span>Rubber Duck Races raise millions for charity worldwide</span>
+        <span>Early rubber ducks were brown, not yellow!</span>
+        <span>Sesame Street's Ernie made rubber ducks iconic</span>
+        <span>In 1992, 28,000 rubber ducks were lost at sea and mapped ocean currents</span>
+        <span>The Epic Duck invaded Roblox on April Fools 2009!</span>
+        <span>The Normal Elevator on Roblox features bonus duck floors</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MORE INFO MODAL -->
+<div class="modal-overlay" id="moreInfoOverlay">
+  <div class="modal">
+    <button class="modal-close" id="closeMoreInfo">✕</button>
+    <h2>🦆 More Duck Info!</h2>
+
+    <div class="info-section">
+      <h3>📜 Fun Facts</h3>
+      <ul>
+        <li>Rubber ducks were originally chew toys for babies in the late 1800s</li>
+        <li>The largest rubber duck ever built was 61 feet tall and weighed 11 tons!</li>
+        <li>"Rubber duck debugging" is a real programming trick — explain your code to a duck to find bugs</li>
+        <li>28,000 ducks lost at sea in 1992 helped scientists map ocean currents for years</li>
+        <li>Some collectors own thousands of unique rubber ducks 🏆</li>
+        <li>Duck races are used to raise money for charities around the world</li>
+      </ul>
+    </div>
+
+    <div class="info-section">
+      <h3>🎮 Roblox & The Duck</h3>
+
+      <div class="roblox-banner">
+        <div class="roblox-icon">🟥</div>
+        <div class="roblox-text">
+          <h4>TEH EPIK DUCK — April Fools 2009</h4>
+          <p>On April 1st 2009, Roblox unleashed massive rubber ducks raining from the sky in every game. It became one of Roblox's most beloved memes ever — "TEH EPIK DUCK IS COMING!!!" The duck hat (Rubber Duckie) was free and is now a rare limited item worth thousands of Robux.</p>
+        </div>
+      </div>
+
+      <div class="roblox-banner">
+        <div class="roblox-icon">🛗</div>
+        <div class="roblox-text">
+          <h4>The Normal Elevator</h4>
+          <p>This hugely popular Roblox game features random chaotic elevator floors — including ones packed with rubber ducks! Players can earn "Bonus Duck" gear on certain floors. The game inspired a whole genre of elevator games and kept the duck meme alive in the Roblox community.</p>
+        </div>
+      </div>
+
+      <div class="roblox-banner">
+        <div class="roblox-icon">🦆</div>
+        <div class="roblox-text">
+          <h4>Ducks All Over Roblox</h4>
+          <p>Thanks to the Epic Duck, rubber ducks spread everywhere in Roblox — games like Theme Park Tycoon 2, Fling Things and People, Epic Minigames, and many more all feature rubber ducks as props, gear, or easter eggs. The duck is basically Roblox royalty!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREDITS MODAL -->
+<div class="modal-overlay credits-modal" id="creditsOverlay">
+  <div class="modal">
+    <button class="modal-close" id="closeCredits">✕</button>
+    <h2>🌟 Credits</h2>
+
+    <div class="credit-card">
+      <div class="role">🎨 Design & Direction</div>
+      <div class="name">CR</div>
+      <div class="desc">Came up with the concept, layout, and direction for the entire site. Sketched out the original design and decided what the site should look and feel like. The creative vision behind Rubber Ducks!</div>
+    </div>
+
+    <div class="credit-card alt">
+      <div class="role">💻 Coding & Design Assistance</div>
+      <div class="name">Claude</div>
+      <div class="desc">Built the website from CR's design — coded all the HTML, CSS, and JavaScript. Also helped refine a few design details, added animations, the live timer, the Roblox section, and interactive features.</div>
+    </div>
+
+    <div class="credit-card" style="background: #fff5b0;">
+      <div class="role">🦆 Inspiration</div>
+      <div class="name">Rubber Ducks</div>
+      <div class="desc">For being absolutely iconic since the 1800s. We owe you everything. SQUEAK.</div>
+    </div>
+
+    <div class="credits-footer">Made with 💛 and a lot of squeaking &nbsp;·&nbsp; © 2026</div>
+  </div>
+</div>
+
+<!-- SQUEAK -->
+<button class="squeak-btn" id="squeakBtn">🦆 Squeak!</button>
+<div class="squeak-pop" id="squeakPop">SQUEAK! 💛</div>
+
+<script>
+  // ─── IMAGE FALLBACK ───
+  // If the Wikimedia image fails, draw a duck SVG inline instead
+  const duckImg = document.getElementById('mainDuckImg');
+  duckImg.onerror = function() {
+    const container = this.parentElement;
+    this.remove();
+    container.insertAdjacentHTML('afterbegin', `
+      <svg class="duck-float" viewBox="0 0 200 200" width="180" height="180" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="100" cy="135" rx="75" ry="52" fill="#FFD700" stroke="#111" stroke-width="3"/>
+        <ellipse cx="100" cy="76" rx="42" ry="38" fill="#FFD700" stroke="#111" stroke-width="3"/>
+        <circle cx="118" cy="67" r="8" fill="white" stroke="#111" stroke-width="2"/>
+        <circle cx="120" cy="67" r="4" fill="#111"/>
+        <circle cx="122" cy="65" r="1.5" fill="white"/>
+        <ellipse cx="148" cy="76" rx="18" ry="10" fill="#FF8C00" stroke="#111" stroke-width="2.5"/>
+        <ellipse cx="68" cy="138" rx="28" ry="16" fill="#FFC200" stroke="#111" stroke-width="2" transform="rotate(-15 68 138)"/>
+        <ellipse cx="82" cy="120" rx="16" ry="9" fill="rgba(255,255,255,0.22)" transform="rotate(-20 82 120)"/>
+      </svg>
+    `);
+  };
+
+  // ─── MODAL LOGIC ───
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.getElementById('moreInfoBtn').addEventListener('click', () => openModal('moreInfoOverlay'));
+  document.getElementById('openMoreInfo').addEventListener('click', () => openModal('moreInfoOverlay'));
+  document.getElementById('closeMoreInfo').addEventListener('click', () => closeModal('moreInfoOverlay'));
+  document.getElementById('moreInfoOverlay').addEventListener('click', e => { if (e.target.id === 'moreInfoOverlay') closeModal('moreInfoOverlay'); });
+
+  document.getElementById('openCredits').addEventListener('click', () => openModal('creditsOverlay'));
+  document.getElementById('closeCredits').addEventListener('click', () => closeModal('creditsOverlay'));
+  document.getElementById('creditsOverlay').addEventListener('click', e => { if (e.target.id === 'creditsOverlay') closeModal('creditsOverlay'); });
+
+  // ─── LIVE TIMER ───
+  // Counting from Jan 1, 1800
+  const START = new Date('1800-01-01T00:00:00Z').getTime();
+
+  function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+
+  function updateTimer() {
+    const now = Date.now();
+    let diff = Math.floor((now - START) / 1000); // total seconds
+
+    const years = Math.floor(diff / (365.25 * 24 * 3600));
+    diff -= years * (365.25 * 24 * 3600);
+
+    const months = Math.floor(diff / (30.4375 * 24 * 3600));
+    diff -= months * (30.4375 * 24 * 3600);
+
+    const weeks = Math.floor(diff / (7 * 24 * 3600));
+    diff -= weeks * 7 * 24 * 3600;
+
+    const days = Math.floor(diff / (24 * 3600));
+    diff -= days * 24 * 3600;
+
+    const hours = Math.floor(diff / 3600);
+    diff -= hours * 3600;
+
+    const minutes = Math.floor(diff / 60);
+    const seconds = diff % 60;
+
+    // total weeks for display (all time)
+    const totalWeeks = Math.floor((now - START) / 1000 / (7 * 24 * 3600));
+    const totalDays   = Math.floor((now - START) / 1000 / (24 * 3600));
+
+    document.getElementById('tYears').textContent   = years.toLocaleString();
+    document.getElementById('tMonths').textContent  = months;
+    document.getElementById('tWeeks').textContent   = totalWeeks.toLocaleString();
+    document.getElementById('tDays').textContent    = totalDays.toLocaleString();
+    document.getElementById('tHours').textContent   = hours;
+    document.getElementById('tMinutes').textContent = pad(minutes);
+    document.getElementById('tSeconds').textContent = pad(seconds);
+  }
+
+  updateTimer();
+  setInterval(updateTimer, 1000);
+
+  // ─── SQUEAK ───
+  const squeaks = ['SQUEAK! 💛', 'QUACK! 🦆', 'SQUEAKY! 🐥', 'HONK! 🎵', 'TEH EPIK DUCK! 🟥'];
+  let si = 0;
+  const squeakPop = document.getElementById('squeakPop');
+  document.getElementById('squeakBtn').addEventListener('click', () => {
+    squeakPop.textContent = squeaks[si++ % squeaks.length];
+    squeakPop.classList.remove('show');
+    void squeakPop.offsetWidth;
+    squeakPop.classList.add('show');
+  });
+  squeakPop.addEventListener('animationend', () => squeakPop.classList.remove('show'));
+</script>
+</body>
+</html>
